@@ -1,0 +1,28 @@
+appId: app.attendly.student
+---
+- launchApp:
+    clearState: true
+- tapOn: "Set up my semester"
+- tapOn: "Semester name"
+- inputText: "Lab term"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Create semester"
+- tapOn: "Create semester"
+- tapOn: "Tasks"
+- tapOn: "Add task"
+- tapOn: "Task title"
+- inputText: "Submit draft"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Remind me"
+- tapOn: "Remind me"
+- scrollUntilVisible:
+    element: "Save task"
+- tapOn: "Save task"
+- tapOn: "Complete Submit draft"
+- tapOn: "Done"
+- assertVisible: "Reopen Submit draft"
+- tapOn: "Undo"
+- tapOn: "Open"
+- assertVisible: "Complete Submit draft"

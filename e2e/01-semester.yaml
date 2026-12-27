@@ -1,0 +1,25 @@
+appId: app.attendly.student
+---
+- launchApp:
+    clearState: true
+- tapOn: "Set up my semester"
+- tapOn: "Semester name"
+- inputText: "Fall term"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Create semester"
+- tapOn: "Create semester"
+- tapOn: "Add your first class"
+- tapOn: "Add subject"
+- tapOn: "Subject name"
+- inputText: "Algorithms"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Save subject"
+- tapOn: "Save subject"
+- scrollUntilVisible:
+    element: "Save class"
+- tapOn: "Save class"
+- tapOn: "Mark Algorithms present"
+- assertVisible: "Present"
+- assertVisible: "100%"

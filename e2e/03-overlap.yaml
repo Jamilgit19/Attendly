@@ -1,0 +1,13 @@
+appId: app.attendly.student
+---
+- runFlow: 01-semester.yaml
+- tapOn: "Timetable"
+- tapOn: "Add class"
+- scrollUntilVisible:
+    element: ".*Overlaps with Algorithms.*"
+- assertVisible: ".*Overlaps with Algorithms.*"
+- scrollUntilVisible:
+    element: "Save class"
+- assertVisible:
+    text: "Save class"
+    enabled: false
