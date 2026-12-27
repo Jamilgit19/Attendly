@@ -16,6 +16,7 @@ import {
   Text,
   line,
   flex,
+  useNarrow,
 } from '@/components/ui';
 
 export default function Stats() {
@@ -26,14 +27,22 @@ export default function Stats() {
   const max = Math.max(...bars.map((b) => b.total), 0);
   const unit = Math.ceil(max / 4) || 1;
   const count = Math.ceil(max / unit);
-  const pitch = range === 'This week' ? 66 : 85;
+  const narrow = useNarrow();
+  const [available, setAvailable] = useState(0);
+  const weekly = range === 'This week';
+  const pitch = weekly && available ? Math.min(size.chartDay, (available - sp.xxl) / 7) : size.chartWeek;
   const width = bars.length * pitch + sp.xxl,
     height = size.chart;
   const scale = height / (unit * (count || 1));
   return (
     <Screen small>
       <Header title="Stats" back />
-      <SegmentedControl options={ranges} value={range} onChange={select} />
+      <SegmentedControl
+        labels={narrow ? ['Week', 'Month', 'Term'] : undefined}
+        options={ranges}
+        value={range}
+        onChange={select}
+      />
       <Card style={{ gap: sp.lg }}>
         <Text kind="section" heading>
           Attendance
@@ -48,7 +57,11 @@ export default function Stats() {
                 ● Absent
               </Text>
             </View>
-            <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>
+            <ScrollView
+              onLayout={(e) => setAvailable(e.nativeEvent.layout.width)}
+              horizontal
+              contentContainerStyle={{ flexGrow: 1 }}
+            >
               <Svg
                 width={width}
                 height={height + sp.big}
@@ -63,7 +76,16 @@ export default function Stats() {
                 {bars.map((b, i) => {
                   const x = i * pitch + sp.xxl + pitch / 2,
                     y = height + sp.md - b.present * scale;
-                  return <Bar key={b.key} x={x} y={y} h={scale} bar={b} />;
+                  return (
+                    <Bar
+                      key={b.key}
+                      x={x}
+                      y={y}
+                      h={scale}
+                      width={Math.min(sp.xxl, pitch * 0.55)}
+                      bar={weekly && pitch < 38 ? { ...b, label: b.label[0] } : b}
+                    />
+                  );
                 })}
               </Svg>
             </ScrollView>
@@ -122,7 +144,9 @@ function Bar({
   y,
   h,
   bar: b,
+  width,
 }: {
+  width: number;
   x: number;
   y: number;
   h: number;
@@ -131,8 +155,8 @@ function Bar({
   const c = useTheme();
   return (
     <>
-      <Rect x={x - sp.lg} y={y} width={sp.xxl} height={b.present * h} fill={c.success} />
-      <Rect x={x - sp.lg} y={y - b.absent * h} width={sp.xxl} height={b.absent * h} fill={c.danger} />
+      <Rect x={x - width / 2} y={y} width={width} height={b.present * h} fill={c.success} />
+      <Rect x={x - width / 2} y={y - b.absent * h} width={width} height={b.absent * h} fill={c.danger} />
       <Label
         x={x}
         y={size.chart + sp.xxl}

@@ -1,12 +1,22 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
 import { useApp } from '@/state';
 import { groupTasks } from '@/domain/tasks';
 import type { Task } from '@/domain/types';
 import { size, sp, useTheme, radius } from '@/theme';
-import { Header, Button, Text, SegmentedControl, EmptyState, FAB, flex, useWide } from '@/components/ui';
+import {
+  Header,
+  Button,
+  Text,
+  SegmentedControl,
+  EmptyState,
+  IconButton,
+  usePadding,
+  flex,
+  useWide,
+} from '@/components/ui';
 import { TaskRow } from '@/components/task-row';
 
 export default function Tasks() {
@@ -25,7 +35,7 @@ export default function Tasks() {
       action: 'Clear done',
       run: () => void save({ ...data, tasks: data.tasks.filter((t) => !t.doneAt) }),
     });
-  const pad = wide ? sp.xxl : sp.side;
+  const pad = usePadding();
   return (
     <View style={{ backgroundColor: c.bg, flex: 1 }}>
       <View
@@ -43,21 +53,38 @@ export default function Tasks() {
           {done && rows.length > 0 && (
             <Button compact variant="text" label="Clear done" onPress={clear} />
           )}
-          {wide && <Button icon="add" label="Add task" onPress={add} />}
+          {wide ? (
+            <Button icon="add" label="Add task" onPress={add} />
+          ) : (
+            <IconButton icon="add" label="Add task" bg={c.primary} color={c.surface} onPress={add} />
+          )}
         </Header>
         <View style={{ maxWidth: size.editor }}>
           <SegmentedControl options={['Open', 'Done'] as const} value={filter} onChange={choose} />
         </View>
         {!rows.length ? (
-          <EmptyState
-            icon="checkbox-outline"
-            title={done ? 'Nothing completed yet.' : 'No tasks yet.'}
-            body={done ? undefined : 'Add your first deadline.'}
-            action={done ? undefined : { label: 'Add task', onPress: add }}
-          />
+          <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+            <EmptyState
+              icon="checkbox-outline"
+              title={done ? 'Nothing completed yet.' : 'No tasks yet.'}
+              body={done ? undefined : 'Add your first deadline.'}
+              action={done ? undefined : { label: 'Add task', onPress: add }}
+            />
+          </ScrollView>
         ) : (
           <View style={flex}>
             <FlashList
+              ListHeaderComponent={
+                done ? null : (
+                  <Button
+                    label="Plan study time"
+                    icon="time-outline"
+                    variant="secondary"
+                    compact
+                    onPress={() => router.push('/study')}
+                  />
+                )
+              }
               data={rows}
               contentContainerStyle={{ paddingBottom: size.ring }}
               stickyHeaderIndices={rows
@@ -99,7 +126,6 @@ export default function Tasks() {
           </View>
         )}
       </View>
-      {!wide && <FAB label="Add task" onPress={add} />}
     </View>
   );
 }

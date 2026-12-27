@@ -22,8 +22,8 @@ export async function openRepository(): Promise<Repository> {
       const sessions = await db.getAllAsync(
         'SELECT id,slot_id AS slotId,subject_id AS subjectId,date,status,marked_at AS markedAt FROM sessions',
       );
-      const tasks = await db.getAllAsync<{ remind: number }>(
-        'SELECT id,subject_id AS subjectId,title,notes,due_at AS dueAt,priority,done_at AS doneAt,remind,created_at AS createdAt FROM tasks',
+      const tasks = await db.getAllAsync<{ remind: number; study: string | null }>(
+        'SELECT id,subject_id AS subjectId,title,notes,due_at AS dueAt,priority,done_at AS doneAt,remind,created_at AS createdAt,study FROM tasks',
       );
       return backupSchema.parse({
         version: 1,
@@ -31,7 +31,11 @@ export async function openRepository(): Promise<Repository> {
         subjects,
         slots,
         sessions,
-        tasks: tasks.map((t) => ({ ...t, remind: !!t.remind })),
+        tasks: tasks.map(({ study, ...t }) => ({
+          ...t,
+          remind: !!t.remind,
+          ...(study ? { study: JSON.parse(study) } : {}),
+        })),
         settings: Object.fromEntries(prefs.map((p) => [p.key, JSON.parse(p.value)])),
       });
     },
@@ -86,7 +90,7 @@ export async function openRepository(): Promise<Repository> {
           );
         for (const t of data.tasks)
           await db.runAsync(
-            'INSERT INTO tasks VALUES (?,?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO tasks VALUES (?,?,?,?,?,?,?,?,?,?,?)',
             t.id,
             t.subjectId,
             t.title,
@@ -97,6 +101,7 @@ export async function openRepository(): Promise<Repository> {
             t.doneAt,
             Number(t.remind),
             t.createdAt,
+            t.study ? JSON.stringify(t.study) : null,
           );
       });
     },

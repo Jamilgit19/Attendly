@@ -72,7 +72,13 @@ export const art = {
 export const sp = { xs: 4, sm: 8, md: 12, lg: 16, side: 20, xl: 24, xxl: 32, big: 40 };
 export const radius = { input: 10, card: 16, sheet: 24, pill: 999 };
 export const size = {
-  desktop: 960,
+  desktop: 1000,
+  narrow: 380,
+  stacked: 440,
+  ringMini: 76,
+  smallTab: 56,
+  chartDay: 58,
+  chartWeek: 74,
   max: 1120,
   bar: 80,
   touch: 44,

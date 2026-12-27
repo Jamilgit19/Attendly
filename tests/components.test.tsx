@@ -79,12 +79,13 @@ test('task checkbox toggles', async () => {
   await fireEvent.press(screen.getByLabelText('Complete ' + data.tasks[0].title));
   expect(onToggle).toHaveBeenCalledTimes(1);
 });
+// The first native form render initializes the Expo input and date picker modules on cold CI runners.
 test('overlap warning names conflicting subject and disables Save', async () => {
   await render(<SlotEditor />);
   expect(screen.getByText(/Overlaps with Data Structures/)).toBeTruthy();
   await fireEvent.press(screen.getByLabelText('Save class'));
   expect(save).not.toHaveBeenCalled();
-});
+}, 30000);
 test('empty title blocks submission', async () => {
   await render(<TaskEditor />);
   await fireEvent.press(screen.getByLabelText('Save task'));

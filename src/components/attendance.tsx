@@ -1,4 +1,4 @@
-import { View, Platform, useWindowDimensions } from 'react-native';
+import { View, Platform } from 'react-native';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useApp } from '@/state';
@@ -22,6 +22,8 @@ import {
   middle,
   ListRow,
   useWide,
+  useNarrow,
+  useStacked,
 } from './ui';
 
 export function AttendanceRing({
@@ -35,15 +37,21 @@ export function AttendanceRing({
 }) {
   const c = useTheme(),
     wide = useWide(),
+    narrow = useNarrow(),
     { percent, status } = result;
   const delta = (percent ?? 0) - threshold;
   const safe = status === 'Safe',
     tone = safe ? c.positive : c.danger;
   return (
-    <View style={[line, { gap: wide ? sp.xl : sp.lg, justifyContent: 'center', flexGrow: 1 }]}>
+    <View
+      style={[
+        line,
+        { gap: wide ? sp.xl : narrow ? sp.md : sp.lg, justifyContent: 'center', flexGrow: 1 },
+      ]}
+    >
       <ProgressRing
         percent={percent}
-        n={wide ? size.ring : size.ringSmall}
+        n={wide ? size.ring : narrow ? size.ringMini : size.ringSmall}
         color={status === 'At risk' ? c.danger : c.primary}
       />
       <View style={{ gap: sp.sm, flexShrink: 1, alignItems: 'flex-start' }}>
@@ -57,7 +65,7 @@ export function AttendanceRing({
         ) : (
           <View style={[line, { gap: sp.xs }]}>
             <Icon name={safe ? 'trending-up' : 'trending-down'} color={tone} n={18} />
-            <Text color={tone} kind="link">
+            <Text color={tone} kind="link" style={{ flexShrink: 1 }}>
               {delta === 0
                 ? 'At ' + threshold + '% target'
                 : (safe ? '+' : '') + delta + '% ' + (safe ? 'above ' : 'below ') + threshold + '%'}
@@ -66,7 +74,7 @@ export function AttendanceRing({
         )}
         {home ? (
           <View style={[line, { gap: sp.xs, marginTop: sp.sm }]}>
-            <Text color={c.primary} kind="link">
+            <Text color={c.primary} kind="link" style={{ flexShrink: 1 }}>
               View attendance
             </Text>
             <Icon name="arrow-forward" n={17} color={c.primary} />
@@ -120,7 +128,8 @@ export function ClassRow({
   const { data } = useApp(),
     c = useTheme(),
     wide = useWide(),
-    tiny = useWindowDimensions().width < 410,
+    tiny = useNarrow(),
+    compact = useStacked(),
     mark = useMark();
   const s = data.subjects.find((v) => v.id === slot.subjectId)!;
   const status = markFor(data, slot, date),
@@ -128,6 +137,7 @@ export function ClassRow({
   const openEdit = () => router.push({ pathname: '/slot-editor', params: { id: slot.id, date } });
   const openMark = () => router.push({ pathname: '/mark', params: { id: slot.id, date } });
   const range = clock(slot.start) + ' – ' + clock(slot.end);
+  const stack = edit ? compact : tiny;
   const buttons = (
     <View style={line}>
       {marked ? (
@@ -190,9 +200,9 @@ export function ClassRow({
     <ListRow
       last={last}
       style={{
-        gap: tiny ? sp.sm : sp.md,
+        gap: compact ? sp.sm : sp.md,
         minHeight: wide ? size.bar + sp.sm : undefined,
-        flexWrap: 'wrap',
+        flexWrap: stack ? 'wrap' : 'nowrap',
       }}
     >
       <View
@@ -213,25 +223,27 @@ export function ClassRow({
         label={s.name + ' ' + range + (slot.room ? ' ' + slot.room : '')}
         onPress={openMark}
         long={openEdit}
-        style={[
-          flex,
-          { minWidth: tiny && edit ? size.ring * 1.5 : 0, gap: sp.xs, justifyContent: 'center' },
-        ]}
+        style={[flex, { minWidth: 0, gap: sp.xs, justifyContent: 'center' }]}
       >
         <Text kind={wide ? 'row' : 'bodyStrong'} color={marked ? c.muted : c.text}>
           {s.name}
         </Text>
-        <Text kind={wide ? 'detail' : tiny ? 'caption' : 'label'} color={c.textMuted}>
+        <Text kind={wide ? 'detail' : compact ? 'caption' : 'label'} color={c.textMuted}>
           {edit && wide ? slot.room : range + (slot.room ? ' · ' + slot.room : '')}
         </Text>
       </Tap>
-      {buttons}
+      {stack ? (
+        <View style={{ width: '100%', alignItems: 'flex-start', paddingLeft: sp.sm }}>{buttons}</View>
+      ) : (
+        buttons
+      )}
     </ListRow>
   );
 }
 export function SubjectCard({ subject: s }: { subject: Subject }) {
   const { data } = useApp(),
     c = useTheme();
+  const narrow = useNarrow();
   const r = summary(data.sessions, s.threshold, s.id);
   return (
     <Tap
@@ -242,12 +254,12 @@ export function SubjectCard({ subject: s }: { subject: Subject }) {
         <View style={[line, { gap: sp.md }]}>
           <SubjectDot color={s.color} />
           <View style={flex}>
-            <Text kind="section">{s.name}</Text>
+            <Text kind={narrow ? 'bodyStrong' : 'section'}>{s.name}</Text>
             <Text kind="label" color={c.muted}>
               {[s.code, s.threshold + '% target'].filter(Boolean).join(' · ')}
             </Text>
           </View>
-          <Text kind="title">{r.percent === null ? '—' : r.percent + '%'}</Text>
+          <Text kind={narrow ? 'section' : 'title'}>{r.percent === null ? '—' : r.percent + '%'}</Text>
           <Icon name="chevron-forward" n={18} color={c.textMuted} />
         </View>
         <ProgressBar value={r.percent ?? 0} color={r.mustAttend ? c.danger : c.success} />

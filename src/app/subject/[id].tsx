@@ -5,7 +5,7 @@ import { addDays, format, parseISO } from 'date-fns';
 import { useApp } from '@/state';
 import { summary } from '@/domain/attendance';
 import { classes, dayKey, clock, markFor } from '@/domain/timetable';
-import { sp, useTheme } from '@/theme';
+import { size, sp, useTheme } from '@/theme';
 import {
   Badge,
   Header,
@@ -19,6 +19,7 @@ import {
   SubjectDot,
   ProgressRing,
   line,
+  useNarrow,
   flex,
 } from '@/components/ui';
 import { MarkBadge } from '@/components/attendance';
@@ -26,7 +27,8 @@ import { MarkBadge } from '@/components/attendance';
 export default function SubjectDetail() {
   const { id } = useLocalSearchParams<{ id: string }>(),
     { data, now } = useApp(),
-    c = useTheme();
+    c = useTheme(),
+    narrow = useNarrow();
   const [all, toggle] = useState(false);
   const s = data.subjects.find((s) => s.id === id),
     term = data.semester;
@@ -95,7 +97,7 @@ export default function SubjectDetail() {
       <Card style={{ gap: sp.lg }}>
         <View style={[line, { gap: sp.side }]}>
           <ProgressRing
-            n={96}
+            n={narrow ? size.ringMini : size.ringSmall}
             percent={result.percent}
             color={result.mustAttend ? c.danger : c.primary}
           />
@@ -112,6 +114,13 @@ export default function SubjectDetail() {
             />
           </View>
         </View>
+        <Button
+          compact
+          variant="secondary"
+          icon="trending-up"
+          label="Attendance forecast"
+          onPress={() => router.push({ pathname: '/forecast', params: { subject: s.id } })}
+        />
         {result.advice && <Text kind="section">{result.advice}</Text>}
         <Text color={c.muted}>
           {result.total

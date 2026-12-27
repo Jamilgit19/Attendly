@@ -18,6 +18,7 @@ import {
   line,
   middle,
   goBack,
+  useNarrow,
   ErrorText,
   flex,
 } from '@/components/ui';
@@ -26,7 +27,8 @@ import { Subjects } from '@/components/fields';
 export default function SlotEditor() {
   const { id, date, subject } = useLocalSearchParams<{ id?: string; date?: string; subject?: string }>(),
     { data, save, now, confirm } = useApp(),
-    c = useTheme();
+    c = useTheme(),
+    narrow = useNarrow();
   const old = data.slots.find((s) => s.id === id);
   const [picked, setPicked] = useState<string | null>(old?.subjectId ?? subject ?? null);
   const subjectId = picked ?? data.subjects[0]?.id ?? '';
@@ -104,14 +106,14 @@ export default function SlotEditor() {
               ]}
             >
               <Text kind="label" color={weekday === i + 1 ? c.primary : c.muted}>
-                {day}
+                {narrow ? day[0] : day}
               </Text>
             </Tap>
           ))}
         </View>
       </View>
-      <View style={[line, { gap: sp.md, alignItems: 'flex-start' }]}>
-        <View style={flex}>
+      <View style={[!narrow && line, { gap: sp.md, alignItems: narrow ? 'stretch' : 'flex-start' }]}>
+        <View style={!narrow && flex}>
           <TimePickerField
             label="Start time"
             value={start}
@@ -119,7 +121,7 @@ export default function SlotEditor() {
             error={show && slot.start < 0 ? 'Use HH:MM' : undefined}
           />
         </View>
-        <View style={flex}>
+        <View style={!narrow && flex}>
           <TimePickerField
             label="End time"
             value={end}

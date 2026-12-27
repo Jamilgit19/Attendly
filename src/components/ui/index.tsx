@@ -41,7 +41,18 @@ type Action = { onPress: () => void; label: string; disabled?: boolean };
 export const line: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
 export const middle: ViewStyle = { alignItems: 'center', justifyContent: 'center' };
 export const flex: ViewStyle = { flex: 1 };
-export const useWide = () => useWindowDimensions().width >= size.desktop;
+function useLayoutWidth() {
+  const { width, fontScale } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  return (width - insets.left - insets.right) / Math.max(1, fontScale);
+}
+export const useWide = () => useLayoutWidth() >= size.desktop;
+export const useNarrow = () => useLayoutWidth() < size.narrow;
+export const useStacked = () => useLayoutWidth() < size.stacked;
+export function usePadding() {
+  const width = useLayoutWidth();
+  return width >= size.desktop ? sp.xxl : width < size.narrow ? sp.md : sp.side;
+}
 export const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export function goBack() {
   if (router.canGoBack()) router.back();
@@ -67,7 +78,7 @@ export function Text({
     <NativeText
       accessibilityRole={heading ? 'header' : undefined}
       numberOfLines={lines}
-      style={[type[kind], { color: color ?? c.text }, style]}
+      style={[type[kind], { color: color ?? c.text, minWidth: 0, maxWidth: '100%' }, style]}
     >
       {children}
     </NativeText>
@@ -178,6 +189,8 @@ export function Button({
         line,
         middle,
         {
+          maxWidth: '100%',
+          paddingVertical: sp.xs,
           minHeight: compact ? size.touch : size.button,
           gap: sp.sm,
           borderRadius: radius.pill,
@@ -188,7 +201,11 @@ export function Button({
       ]}
     >
       {loading ? <ActivityIndicator color={ink} /> : icon && <Icon name={icon} n={19} color={ink} />}
-      <Text kind={compact ? 'link' : 'bodyStrong'} color={ink}>
+      <Text
+        kind={compact ? 'link' : 'bodyStrong'}
+        color={ink}
+        style={{ flexShrink: 1, textAlign: 'center' }}
+      >
         {label}
       </Text>
     </Tap>
@@ -206,12 +223,13 @@ export function Arrow({ label, onPress }: Action) {
   );
 }
 export function Card({ children, style, pad = true }: Box & { pad?: boolean }) {
-  const c = useTheme();
+  const c = useTheme(),
+    narrow = useNarrow();
   return (
     <View
       style={[
         {
-          padding: pad ? sp.side : 0,
+          padding: pad ? (narrow ? sp.md : sp.side) : 0,
           borderWidth: 1,
           borderColor: c.border,
           backgroundColor: c.surface,
@@ -266,7 +284,8 @@ export function Chip({
         line,
         middle,
         {
-          paddingHorizontal: sp.lg,
+          paddingHorizontal: sp.md,
+          maxWidth: '100%',
           minHeight: size.touch,
           borderRadius: radius.pill,
           borderWidth: 1,
@@ -277,7 +296,7 @@ export function Chip({
       ]}
     >
       {color && <SubjectDot color={color} />}
-      <Text kind="label" color={selected ? c.primary : c.text}>
+      <Text kind="label" style={{ flexShrink: 1 }} color={selected ? c.primary : c.text}>
         {label}
       </Text>
     </Tap>
@@ -305,6 +324,7 @@ export function Badge({
         line,
         {
           backgroundColor: bg,
+          maxWidth: '100%',
           borderRadius: radius.pill,
           paddingHorizontal: sp.md,
           paddingVertical: sp.xs,
@@ -313,7 +333,7 @@ export function Badge({
       ]}
     >
       {icon && <Icon name={icon} color={fg} n={16} />}
-      <Text kind="label" color={fg}>
+      <Text kind="label" color={fg} style={{ flexShrink: 1 }}>
         {label}
       </Text>
     </View>
@@ -659,7 +679,16 @@ export function ProgressRing({
           />
         )}
       </Svg>
-      <Text kind={n < size.ring ? 'title' : 'display'}>{percent === null ? '—' : percent + '%'}</Text>
+      <NativeText
+        adjustsFontSizeToFit
+        numberOfLines={1}
+        style={[
+          n < size.ring ? type.title : type.display,
+          { color: c.text, maxWidth: '81%', fontVariant: ['tabular-nums'] },
+        ]}
+      >
+        {percent === null ? '—' : percent + '%'}
+      </NativeText>
     </View>
   );
 }
@@ -685,6 +714,7 @@ export function Header({
 }
 export function Screen({ children, style, small = false }: { small?: boolean } & Box) {
   const wide = useWide(),
+    pad = usePadding(),
     c = useTheme(),
     reduce = useReducedMotion();
   const entered = useSharedValue(reduce ? 1 : 0);
@@ -707,8 +737,8 @@ export function Screen({ children, style, small = false }: { small?: boolean } &
           {
             alignSelf: 'center',
             width: '100%',
-            maxWidth: (small ? size.form : size.max) + 2 * (wide ? sp.xxl : sp.side),
-            padding: wide ? sp.xxl : sp.side,
+            maxWidth: (small ? size.form : size.max) + 2 * pad,
+            padding: pad,
             gap: wide ? sp.xl : sp.lg,
             paddingBottom: sp.big * 2,
           },
@@ -732,8 +762,9 @@ export function EmptyState({
   action?: Action;
 }) {
   const c = useTheme();
+  const narrow = useNarrow();
   return (
-    <View style={[middle, { gap: sp.md, padding: sp.xl, flexGrow: 1 }]}>
+    <View style={[middle, { gap: sp.md, padding: narrow ? sp.sm : sp.xl, flexGrow: 1 }]}>
       <Icon color={c.textMuted} name={icon} n={30} />
       <Text kind="row" style={{ textAlign: 'center' }}>
         {title}
@@ -765,6 +796,7 @@ export function FAB({ label, onPress }: Action) {
 export function Sheet({ title, children, close = goBack }: Box & { title: string; close?: () => void }) {
   const c = useTheme(),
     wide = useWide(),
+    pad = useNarrow() ? sp.lg : sp.xl,
     insets = useSafeAreaInsets();
   const pan = PanResponder.create({
     onMoveShouldSetPanResponder: (_, g) => g.dy > 8,
@@ -808,7 +840,7 @@ export function Sheet({ title, children, close = goBack }: Box & { title: string
           paddingBottom: insets.bottom,
         }}
       >
-        <View {...pan.panHandlers} style={{ paddingTop: sp.md, paddingHorizontal: sp.xl }}>
+        <View {...pan.panHandlers} style={{ paddingTop: sp.md, paddingHorizontal: pad }}>
           {!wide && (
             <View
               style={{
@@ -830,7 +862,7 @@ export function Sheet({ title, children, close = goBack }: Box & { title: string
         </View>
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ padding: sp.xl, gap: sp.side }}
+          contentContainerStyle={{ padding: pad, gap: sp.side }}
         >
           {children}
         </ScrollView>
@@ -849,7 +881,11 @@ export function ConfirmDialog() {
   }
   return (
     <Modal transparent visible onRequestClose={close}>
-      <View style={[middle, flex, { backgroundColor: c.overlay, padding: sp.side }]}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        style={{ backgroundColor: c.overlay }}
+        contentContainerStyle={[middle, { flexGrow: 1, padding: sp.lg }]}
+      >
         <Card style={{ width: '100%', maxWidth: size.editor, gap: sp.lg }}>
           <Text kind="title">{dialog.title}</Text>
           <Text color={c.muted}>{dialog.body}</Text>
@@ -867,7 +903,7 @@ export function ConfirmDialog() {
           />
           <Button label="Cancel" variant="secondary" onPress={close} />
         </Card>
-      </View>
+      </ScrollView>
     </Modal>
   );
 }

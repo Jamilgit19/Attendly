@@ -30,6 +30,10 @@ export const slotSchema = z
     room: z.string().max(80),
   })
   .refine((s) => s.start < s.end, { path: ['end'], message: 'End time must be after start time.' });
+export const studyBlockSchema = z.object({
+  start: stamp,
+  minutes: z.union([z.literal(25), z.literal(50), z.literal(90)]),
+});
 export const taskSchema = z.object({
   ...row,
   title: title.min(1, 'Enter a task title.'),
@@ -39,6 +43,7 @@ export const taskSchema = z.object({
   dueAt: stamp,
   doneAt: stamp.nullable(),
   remind: z.boolean(),
+  study: studyBlockSchema.optional(),
 });
 export const sessionSchema = z.object({
   id,

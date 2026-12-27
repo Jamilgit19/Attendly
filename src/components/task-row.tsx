@@ -13,10 +13,23 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useApp } from '@/state';
 import type { Task } from '@/domain/types';
+import { studyStatus, studyEnd } from '@/domain/planner';
 import { dueGroup } from '@/domain/tasks';
 import { localTime } from '@/domain/timetable';
 import { art, sp, radius, size, useTheme } from '@/theme';
-import { Text, Tap, Icon, SubjectDot, ListRow, line, middle, flex, useWide, Button } from './ui';
+import {
+  Text,
+  Tap,
+  Icon,
+  SubjectDot,
+  ListRow,
+  line,
+  middle,
+  flex,
+  useWide,
+  useNarrow,
+  Button,
+} from './ui';
 
 export function TaskCheckbox({ task, onToggle }: { task: Task; onToggle: () => void }) {
   const c = useTheme(),
@@ -62,7 +75,8 @@ export function TaskRow({
 }) {
   const { data, now, save, notify, confirm } = useApp(),
     c = useTheme(),
-    wide = useWide();
+    wide = useWide(),
+    narrow = useNarrow();
   const s = data.subjects.find((s) => s.id === t.subjectId);
   const due = parseISO(t.dueAt),
     group = dueGroup(t.dueAt, now);
@@ -101,12 +115,21 @@ export function TaskRow({
     <Animated.View style={style} exiting={reduce ? undefined : FadeOut.duration(180)}>
       <ListRow last={last} style={{ minHeight: wide ? size.bar + sp.sm : undefined, gap: sp.sm }}>
         <TaskCheckbox task={t} onToggle={toggle} />
-        <Tap label={'Edit ' + t.title} long={edit} onPress={edit} style={[line, flex, { gap: sp.sm }]}>
-          <View style={[flex, { gap: sp.xs }]}>
+        <Tap
+          label={'Edit ' + t.title}
+          long={edit}
+          onPress={edit}
+          style={[!narrow && line, flex, { gap: sp.sm }]}
+        >
+          <View style={[!narrow && flex, { gap: sp.xs }]}>
             <View style={[line, { gap: sp.sm }]}>
               <Text
                 kind="bodyStrong"
-                style={{ textDecorationLine: t.doneAt ? 'line-through' : 'none', flexShrink: 1 }}
+                style={{
+                  textDecorationLine: t.doneAt ? 'line-through' : 'none',
+                  flexShrink: 1,
+                  minWidth: 0,
+                }}
               >
                 {t.title}
               </Text>
@@ -128,13 +151,20 @@ export function TaskRow({
             {s && (
               <View style={[line, { gap: sp.sm }]}>
                 <SubjectDot color={s.color} />
-                <Text kind="label" color={c.textMuted} style={{ flexShrink: 1 }}>
+                <Text kind="label" color={c.textMuted} style={{ flexShrink: 1, minWidth: 0 }}>
                   {s.name}
                 </Text>
               </View>
             )}
           </View>
-          <View style={{ gap: sp.xs, alignItems: 'flex-end' }}>
+          <View
+            style={{
+              gap: sp.xs,
+              flexDirection: narrow ? 'row' : 'column',
+              flexWrap: 'wrap',
+              alignItems: narrow ? 'center' : 'flex-end',
+            }}
+          >
             <Text
               kind="label"
               color={!t.doneAt && (group === 'Overdue' || group === 'Today') ? c.danger : c.muted}
@@ -147,6 +177,34 @@ export function TaskRow({
           </View>
         </Tap>
       </ListRow>
+      {t.study && !t.doneAt && (
+        <Tap
+          label={'Manage study block for ' + t.title}
+          onPress={() => router.push({ pathname: '/study', params: { task: t.id } })}
+          style={[
+            line,
+            {
+              gap: sp.sm,
+              minHeight: size.touch,
+              backgroundColor: c.primarySoft,
+              paddingHorizontal: sp.md,
+              borderRadius: radius.input,
+              marginVertical: sp.sm,
+            },
+          ]}
+        >
+          <Icon name="timer-outline" color={c.primary} n={17} />
+          <Text
+            kind="label"
+            style={flex}
+            color={studyStatus(data, t, now) === 'Reschedule' ? c.danger : c.primary}
+          >
+            {studyStatus(data, t, now)} · {format(parseISO(t.study.start), 'd MMM, HH:mm')}–
+            {format(studyEnd(t.study), 'HH:mm')}
+          </Text>
+          <Icon name="chevron-forward" n={16} color={c.primary} />
+        </Tap>
+      )}
     </Animated.View>
   );
   if (home || Platform.OS === 'web') return row;

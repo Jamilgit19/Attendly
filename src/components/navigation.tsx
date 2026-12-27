@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Icon, IconButton, Tap, Text, line, middle, useWide, type SymbolName } from './ui';
+import { Icon, IconButton, Tap, Text, line, middle, useWide, useNarrow, type SymbolName } from './ui';
 import { useApp } from '@/state';
 import { useTheme, radius, size, sp } from '@/theme';
 import { Logo } from './campus';
@@ -15,6 +15,7 @@ const tabs = [
 ] as const;
 export function Navigation() {
   const wide = useWide(),
+    narrow = useNarrow(),
     c = useTheme(),
     path = usePathname(),
     insets = useSafeAreaInsets();
@@ -62,6 +63,8 @@ export function Navigation() {
           {tabs.map(([title, href, icon, filled]) => {
             const selected =
               path === href ||
+              (href === '/tasks' && path === '/study') ||
+              (href === '/attendance' && path === '/forecast') ||
               (href === '/attendance' && (path.startsWith('/subject/') || path === '/stats'));
             const color = selected ? c.primary : c.muted;
             return (
@@ -100,8 +103,17 @@ export function Navigation() {
                     color={color}
                   />
                 </View>
-                <Text kind={wide ? 'bodyStrong' : 'caption'} color={color}>
-                  {title}
+                <Text
+                  kind={wide ? 'bodyStrong' : 'caption'}
+                  color={color}
+                  lines={1}
+                  style={{ textAlign: 'center' }}
+                >
+                  {narrow && title === 'Attendance'
+                    ? 'Records'
+                    : narrow && title === 'Timetable'
+                      ? 'Week'
+                      : title}
                 </Text>
               </Tap>
             );

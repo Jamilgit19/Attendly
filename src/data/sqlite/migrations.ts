@@ -12,6 +12,7 @@ CREATE TABLE sessions (id TEXT PRIMARY KEY, slot_id TEXT NOT NULL REFERENCES slo
 CREATE TABLE tasks (id TEXT PRIMARY KEY, subject_id TEXT REFERENCES subjects(id) ON DELETE SET NULL, title TEXT NOT NULL, notes TEXT, due_at TEXT NOT NULL, priority TEXT NOT NULL CHECK(priority IN ('low','medium','high')) DEFAULT 'medium', done INTEGER NOT NULL DEFAULT 0, done_at TEXT, remind INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL);
 CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `,
+  `ALTER TABLE tasks ADD COLUMN study TEXT;`,
 ];
 export async function migrate(db: SQLiteDatabase) {
   await db.execAsync('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL;');

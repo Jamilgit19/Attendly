@@ -2,12 +2,19 @@
   "expo": {
     "name": "Attendly",
     "slug": "attendly",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "scheme": "attendly",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "app.attendly.student",
+      "versionCode": 2,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive.png",
         "backgroundColor": "#2F5BEA"
@@ -22,6 +29,7 @@
       "favicon": "./assets/icon.png"
     },
     "plugins": [
+      "./plugins/withAndroidPackaging",
       "expo-router",
       "expo-sqlite",
       "expo-notifications",

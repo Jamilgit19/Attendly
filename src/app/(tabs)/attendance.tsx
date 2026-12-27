@@ -12,7 +12,6 @@ import {
   Card,
   Chip,
   EmptyState,
-  FAB,
   flex,
   line,
   useWide,
@@ -38,10 +37,23 @@ export default function Attendance() {
             bg={c.primarySoft}
             onPress={() => router.push('/stats')}
           />
-          {wide && <Button icon="add" label="Add subject" onPress={add} />}
+          {wide ? (
+            <Button icon="add" label="Add subject" onPress={add} />
+          ) : (
+            <IconButton icon="add" label="Add subject" bg={c.primary} color={c.surface} onPress={add} />
+          )}
         </Header>
-        <Card>
+        <Card style={{ gap: sp.lg }}>
           <AttendanceRing result={overall} threshold={data.settings.threshold} />
+          {!!data.subjects.length && (
+            <Button
+              label="Attendance forecast"
+              icon="trending-up"
+              compact
+              variant="secondary"
+              onPress={() => router.push({ pathname: '/forecast', params: key ? { subject: key } : {} })}
+            />
+          )}
         </Card>
         {data.subjects.length ? (
           <>
@@ -85,7 +97,6 @@ export default function Attendance() {
           </Card>
         )}
       </Screen>
-      {!wide && <FAB label="Add subject" onPress={add} />}
     </View>
   );
 }

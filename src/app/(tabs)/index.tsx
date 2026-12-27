@@ -23,6 +23,7 @@ import {
   flex,
   middle,
   useWide,
+  useNarrow,
 } from '@/components/ui';
 
 function NextClass() {
@@ -65,7 +66,7 @@ function NextClass() {
       />
       {next ? (
         <View style={{ gap: wide ? sp.md : sp.sm, alignItems: 'flex-start' }}>
-          <View style={[line, { gap: sp.md }]}>
+          <View style={[line, { gap: sp.sm, flexWrap: 'wrap', maxWidth: '100%' }]}>
             <Text kind="overline" color={art.white}>
               NEXT CLASS
             </Text>
@@ -101,21 +102,26 @@ function NextClass() {
                 gap: wide ? sp.lg : sp.xs,
                 flexDirection: wide ? 'row' : 'column',
                 alignItems: wide ? 'center' : 'flex-start',
-                flexWrap: 'wrap',
-                maxWidth: wide ? '80%' : '60%',
+                flexWrap: wide ? 'wrap' : 'nowrap',
+                width: wide ? '80%' : '74%',
               },
             ]}
           >
-            <View style={[line, { gap: sp.sm }]}>
+            <View style={[line, { gap: sp.sm, maxWidth: '100%' }]}>
               <Icon name="time-outline" n={18} color={art.white} />
-              <Text kind={wide ? 'bodyStrong' : 'label'} color={art.white}>
+              <Text kind={wide ? 'bodyStrong' : 'label'} color={art.white} style={{ flexShrink: 1 }}>
                 {clock(next.slot.start)} – {clock(next.slot.end)}
               </Text>
             </View>
             {!!next.slot.room && (
-              <View style={[line, { gap: sp.xs, flexShrink: 1 }]}>
+              <View style={[line, { gap: sp.xs, flexShrink: 1, maxWidth: '100%' }]}>
                 <Icon name="location-outline" n={19} color={art.white} />
-                <Text kind={wide ? 'bodyStrong' : 'label'} color={art.white} style={{ flexShrink: 1 }}>
+                <Text
+                  kind={wide ? 'bodyStrong' : 'label'}
+                  color={art.white}
+                  style={{ flexShrink: 1 }}
+                  lines={2}
+                >
                   {next.slot.room}
                 </Text>
               </View>
@@ -141,11 +147,14 @@ function NextClass() {
 export default function Today() {
   const { now, data } = useApp(),
     c = useTheme(),
-    wide = useWide();
+    wide = useWide(),
+    narrow = useNarrow();
   const name = data.settings.student.trim().split(/\s+/)[0] || 'there';
   const day = dayKey(now),
     h = now.getHours();
-  const greeting = 'Good ' + (h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening') + ', ' + name;
+  const greeting = narrow
+    ? 'Hello, ' + name
+    : 'Good ' + (h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening') + ', ' + name;
   const slots = classes(data, day);
   const due = groupTasks(data.tasks, false, now)
     .filter(([key]) => key !== 'Later' && key !== 'Overdue')
@@ -158,7 +167,7 @@ export default function Today() {
     flexDirection: wide ? ('row' as const) : ('column' as const),
     gap: wide ? sp.xl : sp.lg,
   };
-  const pad = wide ? sp.xl : sp.lg;
+  const pad = wide ? sp.xl : narrow ? sp.md : sp.lg;
   return (
     <Screen style={{ paddingTop: wide ? sp.big : sp.side }}>
       <View
@@ -206,13 +215,37 @@ export default function Today() {
           </Card>
         </Tap>
       </View>
+      {!!data.semester && (!!data.subjects.length || data.tasks.some((t) => !t.doneAt)) && (
+        <View style={[line, { gap: sp.sm, flexWrap: 'wrap' }]}>
+          {!!data.subjects.length && (
+            <Button
+              label="Forecast"
+              icon="trending-up"
+              variant="secondary"
+              compact
+              style={{ flexGrow: 1 }}
+              onPress={() => router.push('/forecast')}
+            />
+          )}
+          {data.tasks.some((t) => !t.doneAt) && (
+            <Button
+              label="Study plan"
+              icon="timer-outline"
+              variant="secondary"
+              compact
+              style={{ flexGrow: 1 }}
+              onPress={() => router.push('/study')}
+            />
+          )}
+        </View>
+      )}
       <View style={wrap}>
         <View style={col}>
           <Card
             style={[{ flexGrow: 1, paddingHorizontal: pad, paddingTop: sp.lg, paddingBottom: sp.sm }]}
           >
             <View style={[line, { gap: sp.md, paddingBottom: sp.sm }]}>
-              <Text kind="section" heading>
+              <Text kind="section" heading style={{ flexShrink: 1 }}>
                 Today’s classes
               </Text>
               <View

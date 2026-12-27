@@ -15,7 +15,6 @@ import {
   Tap,
   Text,
   EmptyState,
-  FAB,
   flex,
   line,
   middle,
@@ -50,11 +49,14 @@ export default function Timetable() {
               <Button label="Add class" icon="add" onPress={add} />
             </>
           ) : (
-            <IconButton
-              icon="book-outline"
-              label="Add subject"
-              onPress={() => router.push('/subject-editor')}
-            />
+            <>
+              <IconButton
+                icon="book-outline"
+                label="Add subject"
+                onPress={() => router.push('/subject-editor')}
+              />
+              <IconButton label="Add class" icon="add" bg={c.primary} color={c.surface} onPress={add} />
+            </>
           )}
         </Header>
         <Card pad={false} style={{ padding: wide ? sp.xl : sp.sm, gap: sp.md }}>
@@ -120,7 +122,9 @@ export default function Timetable() {
           </View>
         </Card>
         <View style={[line, { justifyContent: 'space-between' }]}>
-          <Text kind="section">{format(d, 'EEEE, d MMM')}</Text>
+          <Text kind="section" style={flex}>
+            {format(d, 'EEEE, d MMM')}
+          </Text>
           <Button label="Today" variant="text" compact onPress={() => select(today)} />
         </View>
         <Card style={{ paddingVertical: sp.xs }}>
@@ -141,7 +145,6 @@ export default function Timetable() {
           )}
         </Card>
       </Screen>
-      {!wide && <FAB label="Add class" onPress={add} />}
     </View>
   );
 }

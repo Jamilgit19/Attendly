@@ -1,4 +1,4 @@
-import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import { Stack, usePathname, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk/700Bold';
@@ -30,15 +30,26 @@ function Shell() {
     insets = useSafeAreaInsets(),
     reduce = useReducedMotion();
   const { data } = useApp();
+  const path = usePathname();
+  const editing = ['/slot-editor', '/subject-editor', '/task-editor', '/mark'].includes(path);
   const editor = {
     presentation: 'transparentModal' as const,
     animation: reduce ? ('none' as const) : ('slide_from_bottom' as const),
     contentStyle: { backgroundColor: 'transparent' },
   };
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: wide ? 0 : insets.top }}>
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: c.bg,
+        paddingLeft: insets.left,
+        paddingRight: insets.right,
+        paddingBottom: !data.semester || wide ? insets.bottom : 0,
+        paddingTop: wide && data.semester && !editing ? 0 : insets.top,
+      }}
+    >
       <StatusBar style={c === dark ? 'light' : 'dark'} />
-      {wide && <Navigation />}
+      {wide && !editing && <Navigation />}
       <Stack
         screenOptions={{
           headerShown: false,
@@ -50,6 +61,8 @@ function Shell() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="settings" />
           <Stack.Screen name="stats" />
+          <Stack.Screen name="study" />
+          <Stack.Screen name="forecast" />
           <Stack.Screen name="subject/[id]" />
           <Stack.Screen name="subject-editor" options={editor} />
           <Stack.Screen name="slot-editor" options={editor} />
@@ -63,7 +76,7 @@ function Shell() {
           <Stack.Screen name="dev/kit" />
         </Stack.Protected>
       </Stack>
-      {!wide && <Navigation />}
+      {!wide && !editing && <Navigation />}
       <Snackbar />
       <ConfirmDialog />
     </View>

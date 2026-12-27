@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attendly · Mobile preview</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#efede7;color:#171c2a;font:16px/1.55 system-ui,sans-serif}
+main{display:flex;align-items:center;justify-content:center;gap:clamp(32px,7vw,120px);min-height:100dvh;padding:24px}
+aside{max-width:340px}
+.brand{display:flex;align-items:center;gap:12px;font-size:26px;letter-spacing:-1px;font-weight:750}
+h1{font-size:clamp(28px,3.8vw,46px);letter-spacing:-1.7px;line-height:1.1;margin:32px 0 16px}
+p{color:#555d70;margin:0 0 24px}
+nav{display:grid;gap:8px}
+a,button{font:inherit;cursor:pointer}
+nav a{display:flex;justify-content:space-between;border-radius:14px;background:white;padding:13px 16px;color:inherit;text-decoration:none;font-weight:600;font-size:15px}
+nav a:after{content:'↗'}
+nav a:hover,button:hover{background:#e0e7ff}
+label{display:block;margin:24px 0 8px;color:#555d70;font-weight:600;font-size:13px}
+#sizes{display:flex;gap:4px;padding:4px;border-radius:13px;background:#e2e0db}
+button{flex:1;border:0;padding:9px 0;border-radius:10px;background:transparent;font-size:14px;font-weight:600;color:inherit}
+[aria-pressed=true],[aria-pressed=true]:hover{background:#2f5bea;color:white}
+#full{display:inline-block;margin-top:20px;color:#234cc8;font-size:14px}
+#panel{position:relative;flex-shrink:0}
+iframe{border:none;box-sizing:content-box;border-radius:30px;outline:9px solid #171c2a;background:#faf8f4;box-shadow:0 16px 60px #1b253c32;transform-origin:top left;display:block}
+@media(max-width:760px){
+main{padding:0;display:block}aside{display:none}iframe{border-radius:0;outline:0;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<main>
+<aside>
+<div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#2f5bea"/><path d="M29 20A10 10 0 1 1 21 10 M16 20l4 4 10-12" stroke="white" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>Attendly</div>
+<h1>Mobile preview</h1>
+<p>Try a missed class in Forecast, or find a study block before a deadline. The preview uses sample data on this device.</p>
+<nav aria-label="Jump to a feature">
+<a target="app" href="Attendly.html#/">Today</a>
+<a target="app" href="Attendly.html#/forecast">Attendance forecast</a>
+<a target="app" href="Attendly.html#/study">Study planner</a>
+</nav>
+<label id="width">Phone width in pixels</label>
+<div id="sizes" role="group" aria-labelledby="width">
+<button aria-pressed="false">320</button><button aria-pressed="false">360</button><button aria-pressed="true">390</button><button aria-pressed="false">430</button>
+</div>
+<a id="full" href="Attendly.html">Open full screen ↗</a>
+</aside>
+<div id="panel"><iframe src="Attendly.html" title="Interactive Attendly demo" name="app"></iframe></div>
+</main>
+<script>
+const phone=document.querySelector('iframe'),panel=document.querySelector('#panel');
+const buttons=[...document.querySelectorAll('button')];
+function layout(){
+ const small=innerWidth<=760;
+ const width=small?innerWidth:Number(buttons.find(b=>b.ariaPressed==='true').textContent);
+ const height=small?innerHeight:({320:640,360:760,390:844,430:900})[width];
+ const scale=small?1:Math.min(1,(innerHeight-68)/height,(innerWidth/2-32)/width);
+ phone.style.width=width+'px';
+ phone.style.height=height+'px';
+ phone.style.transform='scale('+scale+')';
+ panel.style.width=width*scale+'px';
+ panel.style.height=height*scale+'px';
+}
+for(const button of buttons)button.onclick=()=>{for(const b of buttons)b.setAttribute('aria-pressed',String(button===b));layout()};
+for(const link of document.querySelectorAll('nav a'))link.onclick=e=>{
+ e.preventDefault();
+ phone.onload=()=>{phone.onload=null;phone.src=link.href};
+ phone.src='about:blank';
+};
+addEventListener('resize',layout);layout();
+</script>
+</body>
+</html>
