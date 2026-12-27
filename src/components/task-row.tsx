@@ -210,6 +210,7 @@ export function TaskRow({
   if (home || Platform.OS === 'web') return row;
   return (
     <Swipeable
+      childrenContainerStyle={{ backgroundColor: c.surface }}
       renderLeftActions={() => <Button variant="secondary" label="Edit" onPress={edit} />}
       renderRightActions={() => <Button variant="danger" label="Delete" onPress={remove} />}
       onSwipeableOpen={(d) => (d === 'left' ? remove() : edit())}
